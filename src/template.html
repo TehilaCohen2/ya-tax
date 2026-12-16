@@ -403,6 +403,20 @@ html.js .step.reveal.in .step-num{opacity:1;transform:none;animation:popIn .6s c
   </div>
 </footer>
 <script>
+/* מונה כניסות: בלי עוגיות ובלי מידע אישי. ?me=1 בכתובת = הדפדפן הזה לא נספר */
+(function(){
+  var TRACK_URL='';
+  try{
+    var q=location.search;
+    if(/[?&]me=1/.test(q))localStorage.setItem('ya_me','1');
+    if(/[?&]me=0/.test(q))localStorage.removeItem('ya_me');
+    if(!TRACK_URL||localStorage.getItem('ya_me'))return;
+    var d=new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Jerusalem'});
+    var isNew=localStorage.getItem('ya_seen')!==d;
+    localStorage.setItem('ya_seen',d);
+    fetch(TRACK_URL+'?u='+(isNew?1:0),{mode:'no-cors',keepalive:true}).catch(function(){});
+  }catch(e){}
+})();
 (function(){
   var reduce=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var header=document.querySelector('.site-header');
