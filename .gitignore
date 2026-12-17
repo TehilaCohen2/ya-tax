@@ -1,1 +1,4 @@
 logo.webp
+
+worker/.wrangler/
+node_modules/

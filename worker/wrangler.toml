@@ -1,0 +1,26 @@
+name = "ya-stats"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = false
+
+# 7:00 בבוקר שעון ישראל = 05:00 UTC בחורף, 04:00 UTC בקיץ. הקוד בודק שזו באמת 7 בישראל.
+[triggers]
+crons = ["0 4 * * *", "0 5 * * *"]
+
+[[routes]]
+pattern = "ya-stats.tehilauto.com"
+custom_domain = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "ya-stats"
+database_id = "d4cdc078-4f59-4ba4-b60f-069b2f70b1c9"
+
+[[send_email]]
+name = "EMAIL"
+allowed_sender_addresses = ["ya@notify.tehilauto.com"]
+allowed_destination_addresses = ["ln0548426308@gmail.com", "tehila21376@gmail.com"]
+
+[vars]
+TO = "ln0548426308@gmail.com"
+TEST_TO = "tehila21376@gmail.com"
