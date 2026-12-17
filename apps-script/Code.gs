@@ -11,10 +11,13 @@ var TZ = 'Asia/Jerusalem';
 
 /* ---------- קבלת כניסה מהאתר ---------- */
 function doGet(e) {
-  var isNew = e && e.parameter && e.parameter.u === '1';
+  var p = (e && e.parameter) || {};
+  var isNew = p.u === '1';
   var lock = LockService.getScriptLock();
   try {
     lock.waitLock(5000);
+    ensureSetup();                          // בפנייה הראשונה: קובע לבד את המייל היומי
+    if (p.ping === '1') return ContentService.createTextOutput('ready');
     var key = 'd:' + ymd(new Date());
     var props = PropertiesService.getScriptProperties();
     var rec = JSON.parse(props.getProperty(key) || '{"v":0,"u":0}');
@@ -139,7 +142,13 @@ function prune(props) {
   props.getKeys().forEach(function (k) { if (k.indexOf('d:') === 0 && k < cutoff) props.deleteProperty(k); });
 }
 
-/* ---------- הפעלה חד פעמית ---------- */
+/* ---------- הפעלה חד פעמית (רצה לבד בפנייה הראשונה) ---------- */
+function ensureSetup() {
+  var props = PropertiesService.getScriptProperties();
+  if (props.getProperty('setupDone')) return;
+  setup();
+  props.setProperty('setupDone', '1');
+}
 function setup() {
   ScriptApp.getProjectTriggers().forEach(function (t) { ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('dailyReport').timeBased().everyDays(1).atHour(7).nearMinute(0).inTimezone(TZ).create();
